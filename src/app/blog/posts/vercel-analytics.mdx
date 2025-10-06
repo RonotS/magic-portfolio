@@ -1,0 +1,46 @@
+---
+title: "How to Monitor Real User Performance with Vercel Analytics"
+summary: "Learn how to use Vercel Analytics to measure real user performance in Next.js applications, track Core Web Vitals, and translate insights into faster, smoother experiences for your visitors."
+image: "/images/projects/performance-web/vercel-analytics.png"
+publishedAt: "2025-10-06"
+tag: "Performance"
+---
+
+## Understanding Real User Monitoring
+
+Website performance directly affects user engagement, SEO rankings, and overall business outcomes. Yet, most developers still rely on **synthetic tests** like Lighthouse or PageSpeed Insights to gauge site speed. These tools are valuable but limited — they measure performance in controlled environments rather than from the perspective of **actual users**.
+
+That’s where **Real User Monitoring (RUM)** comes in.  
+RUM tracks how real visitors experience your website in the wild — capturing metrics like page load times, interaction delays, and visual stability across different browsers, devices, and networks.
+
+For modern frameworks like **Next.js**, integrating RUM is essential to ensure that your app performs optimally for everyone, not just under ideal test conditions.
+
+---
+
+## What Is Vercel Analytics?
+
+**Vercel Analytics** is a built-in analytics solution that brings Real User Monitoring directly into your Next.js or Vercel-hosted projects.  
+It’s lightweight, privacy-focused, and zero-configuration — meaning it doesn’t rely on invasive tracking or third-party scripts.
+
+Here’s what it can track out of the box:
+
+- **Core Web Vitals** – LCP, CLS, INP, and TTFB  
+- **Page load and navigation metrics**  
+- **Geographic performance breakdowns**  
+- **Top slow pages and asset bottlenecks**  
+- **Real-world device and connection performance**
+
+Because the data comes from real visitors, it helps you prioritize what truly impacts user experience — not just what looks slow in lab testing.
+
+---
+
+## Setting Up Vercel Analytics
+
+Getting started is simple. Vercel Analytics is already part of the Vercel ecosystem and can be enabled in just a few lines of code.
+
+### 1. Install the Analytics Package
+
+If you’re using Next.js 13 or later:
+
+```bash
+pnpm add @vercel/analytics
