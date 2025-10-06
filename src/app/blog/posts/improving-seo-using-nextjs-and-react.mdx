@@ -1,0 +1,68 @@
+---
+title: "Improving SEO with Next.js 15 and React"
+summary: "Learn how to leverage Next.js 15's updated Metadata API, React 19 support, and performance features to improve search visibility, metadata control, and user experience."
+image: "/images/projects/performance-web/seo-nextjs15.png"
+publishedAt: "2025-03-22"
+tag: "SEO"
+---
+
+## The Role of SEO in Modern Web Apps
+
+In the rapidly evolving digital landscape, **visibility** has become a crucial factor for success. Even a website with an attractive and intuitive design can struggle to attract users if search engines are unable to effectively interpret its structure or content.  
+
+When it comes to Single Page Applications (SPAs) developed with React, their powerful capabilities in delivering seamless user experiences can sometimes create significant search engine optimization (SEO) challenges. This is primarily because the majority of the 
+content rendering takes place on the client side rather than the server side, which can hinder search engines from properly indexing the site's information. Consequently, businesses leveraging SPAs must implement specific strategies to ensure their content is discoverable and ranks well in search results.
+
+**Next.js 15** bridges this gap — offering built-in support for **Server-Side Rendering (SSR)**, **Static Site Generation (SSG)**, and **Streaming Metadata**, ensuring your content is both fast and crawlable by search engines.
+
+---
+
+## Why Next.js 15 Makes SEO Easier
+
+The newest version of Next.js enhances SEO through several key improvements:
+
+- **Improved Metadata API** — define page titles, descriptions, and social tags directly in components.  
+- **React 19 integration** — better performance and hydration for SEO-critical pages.  
+- **Streaming metadata** — load asynchronous data without blocking rendering.  
+- **Built-in Open Graph and Twitter Card support** — enhance your social sharing previews automatically.  
+- **Smarter caching and prefetching** — faster load times improve Core Web Vitals.  
+
+These improvements make SEO optimization more **predictable**, **maintainable**, and **developer-friendly**.
+
+---
+
+## Setting Up Metadata in Next.js 15
+
+The `metadata` export in Next.js 15 replaces the need for manual `<Head>` management and provides first-class support for structured metadata.
+
+Here’s a basic example:
+
+```ts
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: {
+    template: "My Portfolio",
+    default: "My Portfolio – Building with Next.js 15",
+  },
+  description: "A guide to improving SEO and performance with Next.js 15 and React 19.",
+  keywords: ["Next.js 15", "React 19", "SEO", "Web Performance"],
+  openGraph: {
+    title: "Improving SEO with Next.js 15 and React",
+    description: "Learn how to optimize modern web apps for SEO using Next.js 15’s latest features.",
+    url: "https://example.com/blog/seo-nextjs15",
+    siteName: "My Portfolio",
+    images: [
+      {
+        url: "https://example.com/images/blog/seo-nextjs15.png",
+        width: 1200,
+        height: 630,
+        alt: "Improving SEO with Next.js 15",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@your_twitter_handle",
+  },
+};
