@@ -1,0 +1,255 @@
+---
+title: "Integrating AI Tools into E-Commerce Websites"
+summary: "Explore how AI can enhance user experience in online stores—from smart recommendations to personalized search and automated product descriptions."
+image: "/images/projects/performance-web/ai-ecommerce.jpg"
+publishedAt: "2025-10-11"
+tag: "E-Commerce"
+---
+
+## The AI Revolution in Online Shopping
+
+E-commerce is changing swiftly, with AI playing a key role in enhancing personalization, improving recommendations, and boosting sales conversion. Incorporating AI into your e-commerce platform allows you to automate routine tasks, gain insights into user behavior, and offer a more compelling shopping experience.
+
+In this guide, we'll explore how to use **Vercel AI SDK**, **OpenAI**, and **Next.js 15** to bring intelligence into your online store.
+
+---
+
+## 1. Smart Product Descriptions
+
+Instead of manually writing hundreds of product descriptions, you can use AI to generate content automatically.
+
+### Example: AI Product Description Generator
+
+```javascript
+// utils/generateDescription.js
+import { openai } from '@ai-sdk/openai';
+import { generateText } from 'ai';
+
+export async function generateDescription(title, features = []) {
+  const prompt = `
+    Write a compelling, SEO-optimized product description for:
+    Product: ${title}
+    Features: ${features.join(', ')}.
+    Tone: professional and engaging.
+  `;
+
+  const { text } = await generateText({
+    model: openai('gpt-4'),
+    prompt,
+    maxTokens: 300,
+  });
+
+  return text;
+}
+
+## Usage Example
+
+```javascript
+// pages/api/generate-description.js
+import { generateDescription } from '@/utils/generateDescription';
+
+export async function POST(req) {
+  const { title, features } = await req.json();
+  const description = await generateDescription(title, features);
+  return Response.json({ description });
+}
+```
+You can call this API in your CMS dashboard or admin panel to auto-fill product descriptions instantly.
+
+## 2. Personalized Product Recommendations
+AI can analyze user preferences, past purchases, or search history to suggest relevant products.
+
+### Example: AI Recommender API
+
+```javascript
+// utils/recommendProducts.js
+import { openai } from '@ai-sdk/openai';
+import { generateText } from 'ai';
+
+export async function recommendProducts(userHistory, allProducts) {
+  const prompt = `
+    Based on this user's purchase history:
+    ${JSON.stringify(userHistory)}
+    
+    Suggest 5 products from the following catalog that match their interests:
+    ${JSON.stringify(allProducts)}
+  `;
+
+  const { text } = await generateText({
+    model: openai('gpt-4'),
+    prompt,
+    maxTokens: 400,
+  });
+
+  return text;
+}
+```
+### Recommendations in the Frontend
+```javascript
+// components/RecommendationSection.jsx
+import { useEffect, useState } from 'react';
+
+export default function RecommendationSection({ userId }) {
+  const [recommendations, setRecommendations] = useState([]);
+
+  useEffect(() => {
+    async function loadRecommendations() {
+      const res = await fetch(`/api/recommend?user=${userId}`);
+      const data = await res.json();
+      setRecommendations(data.recommendations || []);
+    }
+    loadRecommendations();
+  }, [userId]);
+
+  return (
+    <section className="recommendation">
+      <h2 className="text-xl font-semibold mb-4">Recommended for You</h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {recommendations.map((item, index) => (
+          <div key={index} className="product-card">
+            <img src={item.image} alt={item.title} className="rounded-xl shadow" />
+            <h3 className="mt-2 text-sm font-medium">{item.title}</h3>
+            <p className="text-xs text-gray-500">{item.category}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+This component fetches recommendations dynamically, giving each user a personalized catalog view.
+
+## 3. AI-Enhanced Search
+Search is one of the most powerful tools in e-commerce.
+Using AI, we can build **semantic search**—where customers find what they mean, not just what they type.
+
+### Example: Smart Search API with Embeddings
+```javascript
+// pages/api/search.js
+import { openai } from '@ai-sdk/openai';
+
+export async function POST(req) {
+  const { query, catalog } = await req.json();
+
+  const { text } = await openai.embeddings({
+    model: 'text-embedding-3-small',
+    input: query,
+  });
+
+  // Example: Compare user embedding with stored product embeddings
+  const results = catalog
+    .map(product => ({
+      ...product,
+      score: cosineSimilarity(product.embedding, text[0].embedding),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  return Response.json({ results });
+}
+
+function cosineSimilarity(a, b) {
+  const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
+  const magA = Math.sqrt(a.reduce((sum, val) => sum + val ** 2, 0));
+  const magB = Math.sqrt(b.reduce((sum, val) => sum + val ** 2, 0));
+  return dot / (magA * magB);
+}
+```
+With embeddings, search understands natural language queries like //“Show me waterproof shoes for hiking”
+and returns relevant items—even if “waterproof” isn’t in the product title.
+## 4. AI Chatbot for Customer Assistance
+Offer 24/7 support by adding an AI-powered shopping assistant.
+### Example: Chat Component
+```javascript
+// components/ShopAssistant.jsx
+import { useChat } from 'ai/react';
+
+export default function ShopAssistant() {
+  const { messages, input, handleInputChange, handleSubmit } = useChat({
+    api: '/api/shop-assistant',
+  });
+
+  return (
+    <div className="chatbox p-4 border rounded-2xl shadow-lg bg-white">
+      <div className="messages h-64 overflow-y-auto mb-3">
+        {messages.map((msg) => (
+          <div key={msg.id} className={`message ${msg.role}`}>
+            <strong>{msg.role === 'user' ? 'You' : 'AI'}:</strong> {msg.content}
+          </div>
+        ))}
+      </div>
+      <form onSubmit={handleSubmit} className="flex gap-2">
+        <input
+          className="flex-1 border p-2 rounded-lg"
+          value={input}
+          onChange={handleInputChange}
+          placeholder="Ask about a product..."
+        />
+        <button type="submit" className="bg-black text-white px-4 py-2 rounded-lg">
+          Send
+        </button>
+      </form>
+    </div>
+  );
+}
+```
+The assistant can answer product-related questions, recommend alternatives, or provide discount details—all powered by AI models.
+
+## 5. AI-Powered Pricing Suggestions
+Dynamic pricing lets you adjust product prices automatically based on demand, stock, or competitor analysis.
+### Example: Price Optimization Function
+```javascript
+// utils/optimizePrice.js
+import { openai } from '@ai-sdk/openai';
+import { generateText } from 'ai';
+
+export async function optimizePrice(product, marketData) {
+  const prompt = `
+    Suggest an optimal price for this product:
+    Product: ${product.title}
+    Current Price: ${product.price}
+    Competitor Prices: ${JSON.stringify(marketData)}
+    Consider demand, category, and competitive advantage.
+  `;
+
+  const { text } = await generateText({
+    model: openai('gpt-4'),
+    prompt,
+    maxTokens: 150,
+  });
+
+  return text;
+}
+```
+## 6. Performance Optimization with Edge Functions
+All these AI features can be deployed on Vercel Edge Functions, ensuring fast response times globally.
+### Example: Streaming AI Responses
+```javascript
+// app/api/assistant/route.js
+import { openai } from '@ai-sdk/openai';
+import { streamText } from 'ai';
+
+export async function POST(req) {
+  const { messages } = await req.json();
+
+  const result = await streamText({
+    model: openai('gpt-4'),
+    messages,
+  });
+
+  return result.toAIStreamResponse();
+}
+```
+Streaming responses make your chatbot and recommendation systems feel truly “real-time.”
+## 7. Ethical and Business Considerations
+When integrating AI into commerce, remember to:
+
+- Be transparent about AI-generated content
+
+- Protect user data and purchase history
+
+- Allow human fallback in chat interactions
+
+- Monitor token usage and API costs
+
+Integrating AI tools into your e-commerce website transforms the user experience—from **automated content generation** to personalized recommendations and intelligent **chat support**.
