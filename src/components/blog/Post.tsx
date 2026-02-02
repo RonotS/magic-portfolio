@@ -24,7 +24,6 @@ export default function Post({ post, thumbnail, direction }: PostProps) {
                 direction={direction}
                 radius="l"
                 className={styles.hover}
-                mobileDirection="column"
                 fillWidth>
                 {post.metadata.image && thumbnail && (
                     <Media
@@ -55,7 +54,7 @@ export default function Post({ post, thumbnail, direction }: PostProps) {
                         onBackground="neutral-weak">
                         {formatDate(post.metadata.publishedAt, false)}
                     </Text>
-                    { post.metadata.tag &&
+                    {post.metadata.tag &&
                         <Tag
                             className="mt-12"
                             label={post.metadata.tag}

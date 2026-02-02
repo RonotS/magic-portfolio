@@ -1,5 +1,43 @@
 import { Logo } from "@once-ui-system/core";
 
+// Helper function to calculate duration between dates
+const calculateDuration = (startDate, endDate = null) => {
+  const start = new Date(startDate);
+  const end = endDate ? new Date(endDate) : new Date();
+
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  // Format the duration string
+  const yearStr = years > 0 ? `${years} year${years > 1 ? 's' : ''}` : '';
+  const monthStr = months > 0 ? `${months} month${months > 1 ? 's' : ''}` : '';
+
+  if (yearStr && monthStr) {
+    return `${yearStr} ${monthStr}`;
+  }
+  return yearStr || monthStr || 'Less than a month';
+};
+
+// Helper function to format date as "Month Year"
+const formatDate = (dateStr) => {
+  if (!dateStr) return 'Present';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+};
+
+// Helper to build timeframe string
+const buildTimeframe = (startDate, endDate = null) => {
+  const startStr = formatDate(startDate);
+  const endStr = endDate ? formatDate(endDate) : 'Present';
+  const duration = calculateDuration(startDate, endDate);
+  return `${startStr} - ${endStr} (${duration})`;
+};
+
 const person = {
   firstName: "Aaron",
   lastName: "Santos",
@@ -96,8 +134,25 @@ const about = {
     title: "Work Experience",
     experiences: [
       {
+        company: "ihelpcreate",
+        timeframe: buildTimeframe("2021-07-01"),
+        role: "Software Engineer Lead",
+        achievements: [
+          <>
+            Lead a team of developers in problem-solving and delivering high-quality web solutions, ensuring projects meet the highest standards in design, logic, security, and marketability.
+          </>,
+          <>
+            Architect and develop full-stack applications using modern technologies including Next.js, Node.js, PostgreSQL, and Laravel, creating scalable and performant web experiences.
+          </>,
+          <>
+            Establish and enforce coding standards and best practices across projects, conducting code reviews and mentoring team members to elevate overall code quality and team expertise.
+          </>,
+        ],
+        images: [],
+      },
+      {
         company: "BrandLume Inc",
-        timeframe: "January 2023 - Present (2 years 7 months)",
+        timeframe: buildTimeframe("2023-01-01", "2025-01-31"),
         role: "Web Developer and Web Designer",
         achievements: [
           <>
@@ -112,22 +167,8 @@ const about = {
         images: [],
       },
       {
-        company: "ihelpcreate",
-        timeframe: "July 2021 - Present (4 years 1 month)",
-        role: "Web Developer",
-        achievements: [
-          <>
-            Located in Cagayan De Oro City, Northern Mindanao, Philippines
-          </>,
-          <>
-            Global Managed Services
-          </>,
-        ],
-        images: [],
-      },
-      {
         company: "BYU-Pathway Worldwide",
-        timeframe: "June 2023 - November 2024 (1 year 6 months)",
+        timeframe: buildTimeframe("2023-06-01", "2024-11-30"),
         role: "Education Mentor",
         achievements: [
           <>
@@ -144,7 +185,7 @@ const about = {
       },
       {
         company: "Bloom Educational",
-        timeframe: "June 2023 - May 2024 (1 year)",
+        timeframe: buildTimeframe("2023-06-01", "2024-05-31"),
         role: "Mentor",
         achievements: [
           <>
@@ -161,7 +202,7 @@ const about = {
       },
       {
         company: "The Church of Jesus Christ of Latter-day Saints",
-        timeframe: "June 2019 - June 2021 (2 years 1 month)",
+        timeframe: buildTimeframe("2019-06-01", "2021-06-30"),
         role: "Missionary",
         achievements: [
           <>
